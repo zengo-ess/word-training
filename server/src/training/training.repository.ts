@@ -29,7 +29,7 @@ export function listLearnableWords(
        FROM words w
        JOIN decks d ON d.id = w.deck_id
        LEFT JOIN progress p ON p.word_id = w.id AND p.user_id = ?
-       WHERE (d.is_builtin = 1 OR d.user_id = ?) AND d.language = ?
+       WHERE d.user_id = ? AND d.language = ?
          AND (p.id IS NULL OR p.learned_at IS NULL)
          AND (? IS NULL OR w.deck_id = ?)
        ORDER BY w.created_at ASC

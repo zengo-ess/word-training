@@ -4,6 +4,7 @@ import type { AppConfig } from "../config.js";
 import type { AuthedRequest } from "./auth.middleware.js";
 import { checkPassword, signToken } from "./auth.service.js";
 import { hashPassword, verifyPassword } from "./password.js";
+import { copyTemplatesToUser } from "../decks/deckTemplates.js";
 import {
   createUser,
   getUser,
@@ -45,6 +46,7 @@ export function createAuthRouter(config: AppConfig, db: Database.Database): Rout
     }
 
     const user = createUser(db, name, hashPassword(password));
+    copyTemplatesToUser(db, user.id);
     res.status(201).json({
       token: signToken(user.id, config.jwtSecret),
       user: toPublicUser(user),

@@ -25,8 +25,8 @@ export function listDecksWithStats(
             JOIN progress p ON p.word_id = w.id AND p.user_id = ?
             WHERE w.deck_id = d.id AND p.learned_at IS NOT NULL) AS learned
        FROM decks d
-       WHERE (d.is_builtin = 1 OR d.user_id = ?) AND d.language = ?
-       ORDER BY d.is_builtin DESC, d.created_at ASC`,
+       WHERE d.user_id = ? AND d.language = ?
+       ORDER BY d.created_at ASC`,
     )
     .all(userId, userId, language) as DeckWithStats[];
 }

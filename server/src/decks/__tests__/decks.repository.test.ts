@@ -11,6 +11,7 @@ import {
   listDecks,
   getDeck,
   createDeck,
+  canAccessDeck,
   renameDeck,
   deleteDeckById,
   listWordIds,
@@ -41,16 +42,27 @@ describe("createDeck / getDeck", () => {
 });
 
 describe("listDecks", () => {
-  it("возвращает встроенные колоды раньше пользовательских", () => {
+  it("не показывает встроенные колоды-шаблоны, только свои", () => {
     db.prepare("INSERT INTO decks (id, name, is_builtin, language) VALUES (?, ?, 1, 'en')").run(
       "11111111-1111-1111-1111-111111111111",
       "Встроенная",
     );
-    createDeck(db, "Пользовательская", userId, "en");
+    const own = createDeck(db, "Пользовательская", userId, "en");
     const decks = listDecks(db, userId, "en");
-    expect(decks).toHaveLength(2);
-    expect(decks[0].is_builtin).toBe(1);
-    expect(decks[1].is_builtin).toBe(0);
+    expect(decks.map((d) => d.id)).toEqual([own.id]);
+  });
+
+  it("canAccessDeck пускает только к своим колодам, не к шаблонам", () => {
+    db.prepare("INSERT INTO decks (id, name, is_builtin, language) VALUES (?, ?, 1, 'en')").run(
+      "22222222-2222-2222-2222-222222222222",
+      "Шаблон",
+    );
+    const template = getDeck(db, "22222222-2222-2222-2222-222222222222");
+    const own = createDeck(db, "Своя", userId, "en");
+    const other = createUser(db, "Чужой", "salt:hash-c");
+    expect(template && canAccessDeck(template, userId)).toBe(false);
+    expect(canAccessDeck(own, userId)).toBe(true);
+    expect(canAccessDeck(own, other.id)).toBe(false);
   });
 
   it("колода одного пользователя не видна другому", () => {

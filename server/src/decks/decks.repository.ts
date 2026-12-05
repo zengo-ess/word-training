@@ -13,7 +13,7 @@ export interface DeckRow {
 export function listDecks(db: Database.Database, userId: string, language: string): DeckRow[] {
   return db
     .prepare(
-      "SELECT * FROM decks WHERE (is_builtin = 1 OR user_id = ?) AND language = ? ORDER BY is_builtin DESC, created_at ASC",
+      "SELECT * FROM decks WHERE user_id = ? AND language = ? ORDER BY created_at ASC",
     )
     .all(userId, language) as DeckRow[];
 }
@@ -35,8 +35,9 @@ export function createDeck(
   return getDeck(db, id) as DeckRow;
 }
 
+// Встроенные колоды — скрытые шаблоны (см. deckTemplates.ts): доступны только свои
 export function canAccessDeck(deck: DeckRow, userId: string): boolean {
-  return deck.is_builtin === 1 || deck.user_id === userId;
+  return deck.is_builtin === 0 && deck.user_id === userId;
 }
 
 export function renameDeck(db: Database.Database, id: string, name: string): DeckRow | undefined {

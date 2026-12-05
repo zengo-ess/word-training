@@ -9,6 +9,7 @@ export interface UserRow {
   daily_goal: number;
   tts_enabled: number;
   review_direction: string;
+  templates_copied: number;
   created_at: string;
 }
 
